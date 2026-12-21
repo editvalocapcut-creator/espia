@@ -5,9 +5,8 @@ from flask import Flask, request
 app = Flask(__name__)
 
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
-
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-MODEL = "llama-3.1-8b-instant"
+MODEL = "openai/gpt-oss-20b"
 
 
 @app.get("/")
@@ -32,21 +31,28 @@ def ask():
             },
             {"role": "user", "content": question},
         ],
-        "max_tokens": 25,
+        "max_tokens": 60,
         "temperature": 0.3,
     }
 
-    r = requests.post(
-        GROQ_URL,
-        headers={
-            "Authorization": f"Bearer {GROQ_API_KEY}",
-            "Content-Type": "application/json",
-        },
-        json=payload,
-        timeout=20,
-    )
-    r.raise_for_status()
-    texte = r.json()["choices"][0]["message"]["content"].strip()
+    try:
+        r = requests.post(
+            GROQ_URL,
+            headers={
+                "Authorization": f"Bearer {GROQ_API_KEY}",
+                "Content-Type": "application/json",
+            },
+            json=payload,
+            timeout=20,
+        )
+    except requests.RequestException as e:
+        return f"Erreur reseau Groq: {e}", 502
+
+    if not r.ok:
+        return f"Erreur Groq {r.status_code}: {r.text[:200]}", 502
+
+    data = r.json()
+    texte = data["choices"][0]["message"]["content"].strip()
     return texte, 200, {"Content-Type": "text/plain; charset=utf-8"}
 
 
