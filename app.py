@@ -6,7 +6,8 @@ app = Flask(__name__)
 
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-MODEL = "qwen/qwen3-32b"
+MODEL = "MODEL = "qwen/qwen3.8-27b"
+"
 
 
 @app.get("/")
