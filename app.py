@@ -27,7 +27,11 @@ def ask():
         "messages": [
             {
                 "role": "system",
-                "content": "Reponds en francais tres court, sans accents, max 45 caracteres.",
+                "content": (
+                    "Reponds en francais tres court, sans accents, max 45 caracteres. "
+                    "Commence toujours par un tag suivi de '|': "
+                    "OUI|... , NON|... , SALUT|... ou INFO|..."
+                ),
             },
             {"role": "user", "content": question},
         ],
@@ -56,8 +60,8 @@ def ask():
     msg = data.get("choices", [{}])[0].get("message", {})
     texte = (msg.get("content") or "").strip()
     if not texte:
-        texte = "Reponse vide"
-    return texte[:45], 200, {"Content-Type": "text/plain; charset=utf-8"}
+        texte = "INFO|Reponse vide"
+    return texte[:60], 200, {"Content-Type": "text/plain; charset=utf-8"}
 
 
 if __name__ == "__main__":
