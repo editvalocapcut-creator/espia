@@ -4,7 +4,8 @@ from flask import Flask, request
 
 app = Flask(__name__)
 
-GROQ_API_KEY = os.environ.get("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", "").strip()
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
+
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 MODEL = "llama-3.1-8b-instant"
 
