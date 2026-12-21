@@ -31,7 +31,7 @@ def ask():
             },
             {"role": "user", "content": question},
         ],
-        "max_tokens": 60,
+        "max_tokens": 200,
         "temperature": 0.3,
     }
 
@@ -52,8 +52,12 @@ def ask():
         return f"Erreur Groq {r.status_code}: {r.text[:200]}", 502
 
     data = r.json()
-    texte = data["choices"][0]["message"]["content"].strip()
-    return texte, 200, {"Content-Type": "text/plain; charset=utf-8"}
+    print("GROQ RAW:", data, flush=True)
+    msg = data.get("choices", [{}])[0].get("message", {})
+    texte = (msg.get("content") or "").strip()
+    if not texte:
+        texte = "Reponse vide"
+    return texte[:45], 200, {"Content-Type": "text/plain; charset=utf-8"}
 
 
 if __name__ == "__main__":
