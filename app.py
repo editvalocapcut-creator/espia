@@ -1,0 +1,54 @@
+import os
+import requests
+from flask import Flask, request
+
+app = Flask(__name__)
+
+GROQ_API_KEY = os.environ.get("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", "").strip()
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+MODEL = "llama-3.1-8b-instant"
+
+
+@app.get("/")
+def index():
+    return "OK", 200
+
+
+@app.post("/ask")
+def ask():
+    question = request.get_data(as_text=True).strip()
+    if not question:
+        return "Question vide", 400
+    if not GROQ_API_KEY:
+        return "Cle Groq manquante", 500
+
+    payload = {
+        "model": MODEL,
+        "messages": [
+            {
+                "role": "system",
+                "content": "Reponds en francais tres court, sans accents, max 45 caracteres.",
+            },
+            {"role": "user", "content": question},
+        ],
+        "max_tokens": 25,
+        "temperature": 0.3,
+    }
+
+    r = requests.post(
+        GROQ_URL,
+        headers={
+            "Authorization": f"Bearer {GROQ_API_KEY}",
+            "Content-Type": "application/json",
+        },
+        json=payload,
+        timeout=20,
+    )
+    r.raise_for_status()
+    texte = r.json()["choices"][0]["message"]["content"].strip()
+    return texte, 200, {"Content-Type": "text/plain; charset=utf-8"}
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "5000"))
+    app.run(host="0.0.0.0", port=port)
