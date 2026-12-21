@@ -8,6 +8,8 @@ GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 MODEL = "qwen/qwen3.8-27b"
 
+MOUVEMENTS = ["NON", "OUI", "SALUT", "CURIEUX", "NEUTRE"]
+
 
 @app.get("/")
 def index():
@@ -29,8 +31,8 @@ def ask():
                 "role": "system",
                 "content": (
                     "Reponds en francais tres court, sans accents, max 45 caracteres. "
-                    "Commence toujours par un tag suivi de '|': "
-                    "OUI|... , NON|... , SALUT|... ou INFO|..."
+                    "Choisis un mouvement servo parmi: NON, OUI, SALUT, CURIEUX, NEUTRE. "
+                    "Format obligatoire: MOUVEMENT: <NOM> | <reponse>"
                 ),
             },
             {"role": "user", "content": question},
@@ -60,8 +62,8 @@ def ask():
     msg = data.get("choices", [{}])[0].get("message", {})
     texte = (msg.get("content") or "").strip()
     if not texte:
-        texte = "INFO|Reponse vide"
-    return texte[:60], 200, {"Content-Type": "text/plain; charset=utf-8"}
+        texte = "MOUVEMENT: NEUTRE | Reponse vide"
+    return texte[:80], 200, {"Content-Type": "text/plain; charset=utf-8"}
 
 
 if __name__ == "__main__":
